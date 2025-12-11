@@ -11,6 +11,23 @@ class MilestoneResponse(BaseModel):
     title: str
     description: Optional[str] = None
     index: int = 0
+    is_deleted: bool = False
+
+
+class MilestoneCreate(BaseModel):
+    title: str
+    step_threshold: int
+    points_awarded: int
+    description: Optional[str] = None
+    index: Optional[int] = 0
+
+
+class MilestoneUpdate(BaseModel):
+    title: Optional[str] = None
+    step_threshold: Optional[int] = None
+    points_awarded: Optional[int] = None
+    description: Optional[str] = None
+    index: Optional[int] = None
 
 
 class MilestoneClaimRequest(BaseModel):

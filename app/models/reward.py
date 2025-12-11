@@ -11,6 +11,23 @@ class RewardResponse(BaseModel):
     image_url: Optional[str] = None
     required_points: int
     is_active: bool = True
+    is_deleted: bool = False
+
+
+class RewardCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    required_points: int
+    is_active: bool = True
+
+
+class RewardUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = None
+    required_points: Optional[int] = None
+    is_active: Optional[bool] = None
 
 
 class RewardRedeemRequest(BaseModel):
