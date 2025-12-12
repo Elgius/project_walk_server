@@ -102,3 +102,82 @@ async def redeem_reward(user_id: UUID, reward_id: UUID) -> Optional[RedemptionRe
     )
 
     return RedemptionResponse(**redemption_response.data[0])
+
+
+# Business reward management functions
+
+async def get_business_rewards(business_id: UUID) -> list[RewardResponse]:
+    """Get all rewards created by a specific business"""
+    client = get_supabase_client()
+    response = (
+        client.table("rewards")
+        .select("*")
+        .eq("business_id", str(business_id))
+        .eq("is_deleted", False)
+        .execute()
+    )
+
+    return [RewardResponse(**reward) for reward in response.data]
+
+
+async def create_business_reward(business_id: UUID, reward_data: RewardCreate) -> RewardResponse:
+    """Create a reward for a specific business"""
+    client = get_supabase_client()
+    data = reward_data.model_dump()
+    data["business_id"] = str(business_id)
+
+    response = client.table("rewards").insert(data).execute()
+
+    return RewardResponse(**response.data[0])
+
+
+async def update_business_reward(
+    business_id: UUID, reward_id: UUID, reward_data: RewardUpdate
+) -> Optional[RewardResponse]:
+    """Update a reward owned by a specific business"""
+    client = get_supabase_client()
+
+    update_data = reward_data.model_dump(exclude_unset=True)
+    if not update_data:
+        # If no updates, return current reward
+        response = (
+            client.table("rewards")
+            .select("*")
+            .eq("reward_id", str(reward_id))
+            .eq("business_id", str(business_id))
+            .eq("is_deleted", False)
+            .single()
+            .execute()
+        )
+        if not response.data:
+            return None
+        return RewardResponse(**response.data)
+
+    response = (
+        client.table("rewards")
+        .update(update_data)
+        .eq("reward_id", str(reward_id))
+        .eq("business_id", str(business_id))
+        .eq("is_deleted", False)
+        .execute()
+    )
+
+    if not response.data:
+        return None
+
+    return RewardResponse(**response.data[0])
+
+
+async def delete_business_reward(business_id: UUID, reward_id: UUID) -> bool:
+    """Soft delete a reward owned by a specific business"""
+    client = get_supabase_client()
+    response = (
+        client.table("rewards")
+        .update({"is_deleted": True})
+        .eq("reward_id", str(reward_id))
+        .eq("business_id", str(business_id))
+        .eq("is_deleted", False)
+        .execute()
+    )
+
+    return len(response.data) > 0
