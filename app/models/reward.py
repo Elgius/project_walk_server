@@ -12,6 +12,7 @@ class RewardResponse(BaseModel):
     required_points: int
     is_active: bool = True
     is_deleted: bool = False
+    business_id: Optional[UUID] = None
 
 
 class RewardCreate(BaseModel):
