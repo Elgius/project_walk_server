@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import users, milestones, rewards, points
+from app.routers import users, milestones, rewards, points, businesses
 
 app = FastAPI(
     title="Walk & Earn API",
@@ -21,6 +21,7 @@ app.include_router(users.router)
 app.include_router(milestones.router)
 app.include_router(rewards.router)
 app.include_router(points.router)
+app.include_router(businesses.router)
 
 
 @app.get("/")

@@ -5,6 +5,7 @@ from rich.console import Console
 from app.models.common import APIResponse
 from app.models.reward import RewardCreate, RewardUpdate, RewardRedeemRequest
 from app.services import reward_service
+from app.utils.logger import log_endpoint_call
 
 console = Console()
 router = APIRouter(prefix="/rewards", tags=["rewards"])
@@ -12,7 +13,7 @@ router = APIRouter(prefix="/rewards", tags=["rewards"])
 
 @router.get("/")
 async def get_all_rewards() -> APIResponse:
-    console.log("[bold blue]GET /rewards[/] - Fetching all rewards")
+    log_endpoint_call("GET", "/rewards/")
     result = await reward_service.get_all_rewards()
     console.log(f"[green]Successfully retrieved {len(result) if result else 0} rewards[/]")
     return APIResponse(success=True, data=result)
@@ -61,7 +62,7 @@ async def delete_reward(reward_id: UUID) -> APIResponse:
 
 @router.post("/redeem")
 async def redeem_reward(request: RewardRedeemRequest) -> APIResponse:
-    console.log(f"[bold blue]POST /rewards/redeem[/] - User {request.user_id} redeeming reward {request.reward_id}")
+    log_endpoint_call("POST", "/rewards/redeem", str(request.user_id))
     result = await reward_service.redeem_reward(request.user_id, request.reward_id)
     if not result:
         console.log(f"[bold red]Redemption failed:[/] user={request.user_id}, reward={request.reward_id}")

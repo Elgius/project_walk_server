@@ -5,6 +5,7 @@ from rich.console import Console
 from app.models.common import APIResponse
 from app.models.milestone import MilestoneClaimRequest, MilestoneCreate, MilestoneUpdate
 from app.services import milestone_service
+from app.utils.logger import log_endpoint_call
 
 console = Console()
 router = APIRouter(prefix="/milestones", tags=["milestones"])
@@ -12,7 +13,7 @@ router = APIRouter(prefix="/milestones", tags=["milestones"])
 
 @router.get("/")
 async def get_all_milestones() -> APIResponse:
-    console.log("[bold blue]GET /milestones[/] - Fetching all milestones")
+    log_endpoint_call("GET", "/milestones/")
     result = await milestone_service.get_all_milestones()
     console.log(f"[green]Successfully retrieved {len(result) if result else 0} milestones[/]")
     return APIResponse(success=True, data=result)
@@ -61,7 +62,7 @@ async def delete_milestone(milestone_id: UUID) -> APIResponse:
 
 @router.post("/claim")
 async def claim_milestone(request: MilestoneClaimRequest) -> APIResponse:
-    console.log(f"[bold blue]POST /milestones/claim[/] - User {request.user_id} claiming milestone {request.milestone_id}")
+    log_endpoint_call("POST", "/milestones/claim", str(request.user_id))
     result = await milestone_service.claim_milestone(request.user_id, request.milestone_id)
     if not result:
         console.log(f"[bold red]Claim failed:[/] user={request.user_id}, milestone={request.milestone_id}")

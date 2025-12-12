@@ -5,9 +5,14 @@ from app.db import get_supabase_client
 from app.models.user import UserResponse, UserUpdate
 
 
-async def get_user(user_id: UUID) -> Optional[UserResponse]:
+async def get_user(user_id: UUID, include_inactive: bool = False) -> Optional[UserResponse]:
     client = get_supabase_client()
-    response = client.table("users").select("*").eq("user_id", str(user_id)).single().execute()
+    query = client.table("users").select("*").eq("user_id", str(user_id))
+
+    if not include_inactive:
+        query = query.eq("is_active", True)
+
+    response = query.single().execute()
 
     if not response.data:
         return None
@@ -15,11 +20,15 @@ async def get_user(user_id: UUID) -> Optional[UserResponse]:
     return UserResponse(**response.data)
 
 
-async def get_all_users(limit: int = 50, offset: int = 0) -> list[UserResponse]:
+async def get_all_users(limit: int = 50, offset: int = 0, include_inactive: bool = False) -> list[UserResponse]:
     client = get_supabase_client()
+    query = client.table("users").select("*")
+
+    if not include_inactive:
+        query = query.eq("is_active", True)
+
     response = (
-        client.table("users")
-        .select("*")
+        query
         .order("created_at", desc=True)
         .range(offset, offset + limit - 1)
         .execute()
@@ -28,9 +37,9 @@ async def get_all_users(limit: int = 50, offset: int = 0) -> list[UserResponse]:
     return [UserResponse(**user) for user in response.data]
 
 
-async def create_user(display_name: Optional[str] = None) -> UserResponse:
+async def create_user(display_name: Optional[str] = None, user_type: str = "user") -> UserResponse:
     client = get_supabase_client()
-    data = {}
+    data = {"user_type": user_type}
     if display_name is not None:
         data["display_name"] = display_name
 
@@ -60,11 +69,13 @@ async def update_user(user_id: UUID, user_data: UserUpdate) -> Optional[UserResp
 
 
 async def delete_user(user_id: UUID) -> bool:
+    """Soft delete a user by setting is_active to False"""
     client = get_supabase_client()
     response = (
         client.table("users")
-        .delete()
+        .update({"is_active": False})
         .eq("user_id", str(user_id))
+        .eq("is_active", True)
         .execute()
     )
 
